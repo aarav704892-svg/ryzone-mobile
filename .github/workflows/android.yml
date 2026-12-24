@@ -41,6 +41,7 @@ jobs:
         run: |
           ./scripts/languagelist_updater.sh
           rm -f app_pojavlauncher/src/main/res/mipmap-*dpi/ic_launcher*.webp
+          python3 -m pip install --quiet pillow
           python3 - <<'PY'
           from PIL import Image
           import os
