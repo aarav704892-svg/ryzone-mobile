@@ -33,27 +33,23 @@ public class LocalLoginFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         mUsernameEditText = view.findViewById(R.id.login_edit_email);
         view.findViewById(R.id.login_button).setOnClickListener(v -> {
-            if(!checkEditText()) {
+            String username = mUsernameEditText.getText().toString().trim();
+            if(!checkEditText(username)) {
                 Context context = v.getContext();
                 Tools.dialog(context, context.getString(R.string.local_login_bad_username_title), context.getString(R.string.local_login_bad_username_text));
                 return;
             }
 
-            ExtraCore.setValue(ExtraConstants.MOJANG_LOGIN_TODO, new String[]{
-                    mUsernameEditText.getText().toString(), "" });
+            ExtraCore.setValue(ExtraConstants.MOJANG_LOGIN_TODO, new String[]{ username, "" });
 
             Tools.swapFragment(requireActivity(), MainMenuFragment.class, MainMenuFragment.TAG, null);
         });
     }
 
-    private boolean checkEditText(){
-        String text = mUsernameEditText.getText().toString();
-        Matcher matcher = mUsernameValidationPattern.matcher(text);
-        return !(text.isEmpty()
-                || text.length() < 3
-                || text.length() > 16
-                || !matcher.find()
-                || new File(Tools.DIR_ACCOUNT_NEW + "/" + text + ".json").exists()
-        );
+    private boolean checkEditText(String username){
+        if (username.isEmpty() || username.length() < 3 || username.length() > 16) return false;
+        Matcher matcher = mUsernameValidationPattern.matcher(username);
+        if (!matcher.matches()) return false;
+        return !new File(Tools.DIR_ACCOUNT_NEW + "/" + username + ".json").exists();
     }
 }

@@ -1,4 +1,4 @@
-name: Build RyZone Mobile v1.1.0 Release APK
+name: Build RyZone Mobile v1.1.1 Release APK
 
 on:
   workflow_dispatch:
@@ -65,17 +65,17 @@ jobs:
           fi
           mkdir -p out
 
-      - name: Build RyZone Mobile v1.1.0 Release APK
+      - name: Build RyZone Mobile v1.1.1 Release APK
         env:
           RYZONE_KS_PASS: ${{ secrets.RYZONE_KS_PASS }}
         run: |
           gradle :app_pojavlauncher:assembleRelease --no-daemon
-          mv app_pojavlauncher/build/outputs/apk/release/app_pojavlauncher-release.apk out/RyZone-Mobile-1.1.0-android.apk
-          sha256sum out/RyZone-Mobile-1.1.0-android.apk > out/RyZone-Mobile-1.1.0-android.sha256
+          mv app_pojavlauncher/build/outputs/apk/release/app_pojavlauncher-release.apk out/RyZone-Mobile-1.1.1-android.apk
+          sha256sum out/RyZone-Mobile-1.1.1-android.apk > out/RyZone-Mobile-1.1.1-android.sha256
           ls -lh out/
 
-      - name: Upload RyZone Mobile v1.1.0 APK
+      - name: Upload RyZone Mobile v1.1.1 APK
         uses: actions/upload-artifact@v4
         with:
-          name: ryzone-mobile-v110-apk
-          path: out/RyZone-Mobile-1.1.0-android.*
+          name: ryzone-mobile-v111-apk
+          path: out/RyZone-Mobile-1.1.1-android.*

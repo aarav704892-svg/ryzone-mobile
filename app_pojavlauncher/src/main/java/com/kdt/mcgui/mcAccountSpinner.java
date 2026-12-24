@@ -46,6 +46,7 @@ import net.kdt.pojavlaunch.value.MinecraftAccount;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
@@ -256,8 +257,13 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
             mAccountList.add(getContext().getString(R.string.main_add_account));
             File accountFolder = new File(Tools.DIR_ACCOUNT_NEW);
             if(accountFolder.exists()){
-                for (String fileName : accountFolder.list()) {
-                    mAccountList.add(fileName.substring(0, fileName.length() - 5));
+                String[] accountFiles = accountFolder.list();
+                if(accountFiles != null){
+                    Arrays.sort(accountFiles); // Stable, predictable order on every device
+                    for (String fileName : accountFiles) {
+                        if(fileName.endsWith(".json"))
+                            mAccountList.add(fileName.substring(0, fileName.length() - 5));
+                    }
                 }
             }
         }
@@ -324,9 +330,18 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
         }else {
             // Get the current profile, or the first available profile if the wanted one is unavailable
             selectedAccount = PojavProfile.getCurrentProfileContent(getContext(), null);
-            int spinnerPosition = selectedAccount == null
-                    ? mAccountList.size() <= 1 ? 0 : 1
-                    : mAccountList.indexOf(selectedAccount.username);
+            if (selectedAccount == null && mAccountList.size() > 1) {
+                // No saved profile (first run or the previous account was deleted): select the first account
+                // directly instead of relying on the spinner callback firing after init.
+                pickAccount(1);
+                return;
+            }
+            int spinnerPosition;
+            if (selectedAccount == null) {
+                spinnerPosition = 0;
+            } else {
+                spinnerPosition = Math.max(0, mAccountList.indexOf(selectedAccount.username));
+            }
             setSelection(spinnerPosition, false);
         }
 

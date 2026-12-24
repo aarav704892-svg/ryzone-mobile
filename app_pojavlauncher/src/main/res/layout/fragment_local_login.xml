@@ -38,8 +38,11 @@
         android:layout_marginHorizontal="@dimen/_25sdp"
 
         android:layout_marginTop="@dimen/_60sdp"
-        android:imeOptions="flagNoExtractUi"
-        android:inputType="textEmailAddress"
+        android:digits="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
+        android:imeOptions="flagNoExtractUi|actionDone"
+        android:inputType="textNoSuggestions"
+        android:maxLength="16"
+        android:singleLine="true"
         android:textSize="@dimen/_16ssp"
 
         app:layout_constraintEnd_toEndOf="@+id/login_menu"
@@ -53,7 +56,6 @@
         android:layout_height="@dimen/_42sdp"
         android:layout_marginHorizontal="@dimen/_25sdp"
         android:layout_marginTop="@dimen/padding_heavy"
-        android:onClick="loginMC"
         android:text="@string/login_online_login_label"
 
         android:textColor="@android:color/white"
