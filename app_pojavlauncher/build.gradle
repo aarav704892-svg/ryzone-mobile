@@ -86,10 +86,10 @@ android {
             keyPassword "android"
         }
         customRelease {
-            storeFile file("aamc_upload.jks")
-            storePassword System.getenv("GPLAY_KEYSTORE_PASSWORD")
-            keyAlias "android_github_release"
-            keyPassword System.getenv("GPLAY_KEYSTORE_PASSWORD")
+            storeFile file("ryzone_release.jks")
+            storePassword System.getenv("RYZONE_KS_PASS") ?: "ryzonemobile"
+            keyAlias "ryzone"
+            keyPassword System.getenv("RYZONE_KS_PASS") ?: "ryzonemobile"
         }
         googlePlayBuild {
             storeFile file("upload.jks")

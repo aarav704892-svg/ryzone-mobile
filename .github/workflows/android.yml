@@ -1,4 +1,4 @@
-name: Build RyZone Mobile APK
+name: Build RyZone Mobile v1.1.0 Release APK
 
 on:
   workflow_dispatch:
@@ -37,7 +37,10 @@ jobs:
           validate-wrappers: false
           gradle-version: "9.6.1"
 
-      - name: Prepare RyZone icons & scripts
+      - name: Prepare RyZone icons, scripts & release keystore
+        env:
+          RYZONE_KS_PASS: ${{ secrets.RYZONE_KS_PASS }}
+          RYZONE_KS_B64: ${{ secrets.RYZONE_KS_B64 }}
         run: |
           ./scripts/languagelist_updater.sh
           rm -f app_pojavlauncher/src/main/res/mipmap-*dpi/ic_launcher*.webp
@@ -53,19 +56,26 @@ jobs:
               im = src.resize((sz, sz), Image.LANCZOS)
               im.save(os.path.join(p, 'ic_launcher.png'))
               im.save(os.path.join(p, 'ic_launcher_round.png'))
-          print('Legacy mipmap PNG icons generated')
           PY
+          if [ -n "$RYZONE_KS_B64" ]; then
+            echo "$RYZONE_KS_B64" | base64 -d > app_pojavlauncher/ryzone_release.jks
+          else
+            PASS="${RYZONE_KS_PASS:-ryzonemobile}"
+            keytool -genkeypair -v -keystore app_pojavlauncher/ryzone_release.jks -alias ryzone -keyalg RSA -keysize 2048 -validity 10000 -storepass "$PASS" -keypass "$PASS" -dname "CN=RyZone Mobile, OU=Aarav, O=RyZone, C=IN"
+          fi
           mkdir -p out
 
-      - name: Build RyZone Mobile APK
+      - name: Build RyZone Mobile v1.1.0 Release APK
+        env:
+          RYZONE_KS_PASS: ${{ secrets.RYZONE_KS_PASS }}
         run: |
-          gradle :app_pojavlauncher:assembleDebug --no-daemon
-          mv app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk out/RyZone-Mobile-1.0.0-android.apk
-          sha256sum out/RyZone-Mobile-1.0.0-android.apk > out/RyZone-Mobile-1.0.0-android.sha256
+          gradle :app_pojavlauncher:assembleRelease --no-daemon
+          mv app_pojavlauncher/build/outputs/apk/release/app_pojavlauncher-release.apk out/RyZone-Mobile-1.1.0-android.apk
+          sha256sum out/RyZone-Mobile-1.1.0-android.apk > out/RyZone-Mobile-1.1.0-android.sha256
           ls -lh out/
 
-      - name: Upload RyZone Mobile APK
+      - name: Upload RyZone Mobile v1.1.0 APK
         uses: actions/upload-artifact@v4
         with:
-          name: ryzone-mobile-apk
-          path: out/RyZone-Mobile-1.0.0-android.*
+          name: ryzone-mobile-v110-apk
+          path: out/RyZone-Mobile-1.1.0-android.*
